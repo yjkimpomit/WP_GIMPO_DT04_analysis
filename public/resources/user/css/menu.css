@@ -537,6 +537,15 @@
 		color: var(--gnb-fg);
 	}
 
+	/* 아이콘과 팝업 사이의 빈 공간도 호버 영역으로 연결한다. */
+	.left-box:not(.expand) .menu-item:has(+ .menu-box.active)::after {
+		position: absolute;
+		inset-block: 0;
+		inset-inline-start: 100%;
+		width: calc((var(--gnb-width-collapsed) - 100%) / 2);
+		content: '';
+	}
+
 	.left-box:not(.expand) .depth-1 > li:has(> .menu-box.active)::after {
 		position: absolute;
 		top: 24px;

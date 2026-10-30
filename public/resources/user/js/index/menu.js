@@ -6,6 +6,12 @@ $(document).ready(function () {
     var $leftBox = $('.left-box');
     var $toggleBtn = $('#toggle-button');
     var $mobileToggleBtn = $('.site-header__menu-button');
+    var hoverCloseTimer;
+    var hoverHoldUntil = 0;
+
+    function cancelHoverClose() {
+        window.clearTimeout(hoverCloseTimer);
+    }
 
     function bringMenuToFront() {
         var maxZIndex = 9;
@@ -22,6 +28,8 @@ $(document).ready(function () {
     }
 
     function resetHoverState() {
+        cancelHoverClose();
+        hoverHoldUntil = 0;
         $('#menuList .menu-box').removeClass('active').css('z-index', '');
     }
 
@@ -88,36 +96,33 @@ $(document).ready(function () {
         if ($(event.target).closest($leftBox).length === 0) closeMenu();
     });
 
-    $('#menuList .menu-item').hover(function () {
+    $(document).on('mouseenter', '#menuList .menu-item, #menuList .menu-box', function () {
+        cancelHoverClose();
         if (!$leftBox.hasClass('expand')) {
-            resetHoverState();
+            var $menuBox = $(this).hasClass('menu-box') ? $(this) : $(this).siblings('.menu-box');
 
-            var $menuBox = $(this).siblings('.menu-box');
-
+            if (!$menuBox.hasClass('active')) {
+                resetHoverState();
+                hoverHoldUntil = Date.now() + 1500;
+            }
             bringMenuToFront();
             $menuBox.addClass('active');
         }
-    }, function () {
+    }).on('mouseleave', '#menuList .menu-item, #menuList .menu-box', function () {
         if (!$leftBox.hasClass('expand')) {
-            var $menuBox = $(this).siblings('.menu-box');
+            var $li = $(this).parent();
+            var remainingHold = Math.max(0, hoverHoldUntil - Date.now());
 
-            setTimeout(function () {
-                if (!$menuBox.is(':hover')) {
-                    $menuBox.removeClass('active').css('z-index', '');
-                }
-            }, 100);
-        }
-    });
-
-    $(document).on('mouseleave', '#menuList .menu-box', function () {
-        if (!$leftBox.hasClass('expand')) {
-            $(this).removeClass('active').css('z-index', '');
+            cancelHoverClose();
+            hoverCloseTimer = window.setTimeout(function () {
+                $li.children('.menu-box').removeClass('active').css('z-index', '');
+            }, remainingHold);
         }
     });
 
     $(document).on('focusin', '#menuList .menu-item, #menuList .menu-box', function () {
         if (!$leftBox.hasClass('expand')) {
-            var $menuBox = $(this).closest('li').children('.menu-box');
+            var $menuBox = $(this).closest('#menuList .depth-1 > li').children('.menu-box');
 
             resetHoverState();
             bringMenuToFront();
@@ -125,7 +130,7 @@ $(document).ready(function () {
         }
     });
 
-    $(document).on('focusout', '#menuList li', function () {
+    $(document).on('focusout', '#menuList .depth-1 > li', function () {
         var $li = $(this);
 
         if (!$leftBox.hasClass('expand')) {
@@ -134,12 +139,6 @@ $(document).ready(function () {
                     $li.children('.menu-box').removeClass('active').css('z-index', '');
                 }
             }, 0);
-        }
-    });
-
-    $('#menuList .menu-box').mouseleave(function () {
-        if (!$leftBox.hasClass('expand')) {
-            resetHoverState();
         }
     });
 
